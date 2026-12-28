@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "streamcert"
-version = "1.0.0"
+version = "1.1.0"
 description = "Certificates for the detections of an image stream, from labels chosen by a coin"
 readme = "README.md"
 requires-python = ">=3.10"

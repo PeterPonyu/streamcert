@@ -1,10 +1,10 @@
 # streamcert
 
-Certificates for the detections of an image stream, from labels chosen by a coin.
+Certificates for an object detector that runs on a stream of images, from labels chosen by a coin.
 
-A detector runs on a stream of images, and a coin decides for every scene whether it is labelled. From these labels the package reports a radius *r* with this meaning:
+A coin decides for every scene whether it is labelled. A scene is an image, or a large image that is cut into tiles. From these labels the package reports a radius *r* with this meaning:
 
-> Over all scenes since a tuning prefix, labelled or not, on average less than a quarter of the detections are false and less than a quarter of the objects are missed, if a detection may lie up to *r* away from its object.
+> Over all scenes since the tuning part, labelled or not, on average less than a quarter of the detections are false and less than a quarter of the objects are missed, if a detection may lie up to *r* away from its object.
 
 With probability at least 95% over the coins, no claim that is ever reported is false, whatever the stream does and whenever you stop. Labels from one contiguous stretch give no such guarantee.
 
@@ -16,7 +16,7 @@ from streamcert import StreamMonitor
 monitor = StreamMonitor(p=0.1, seed=1)                        # a coin with probability 0.1 per scene
 for number, image in enumerate(stream):
     if number == 2000:
-        monitor.start(later_scenes=6000)                      # the first 2,000 scenes were the tuning prefix
+        monitor.start(later_scenes=6000)                      # the first 2,000 scenes were the tuning part
     detections = detector(image)                              # boxes, scores, classes
     objects = annotate(image) if monitor.toss() else None     # boxes, classes: only if the coin asks for them
     claim = monitor.add(detections, objects)
@@ -41,6 +41,8 @@ The label file `MOT17Labels.zip` of [MOT17](https://motchallenge.net/data/MOT17/
 python scripts/mot17.py MOT17Labels.zip                 # calibration on one contiguous stretch, a few minutes
 python scripts/mot17.py MOT17Labels.zip streams 20      # labels chosen by a coin, about two minutes
 ```
+
+`scripts/more_video.py` does the same with the label files of [MOT15](https://motchallenge.net/data/MOT15/) and [MOT20](https://motchallenge.net/data/MOT20/).
 
 ## Recompute the results
 
@@ -67,7 +69,7 @@ table = MatchingTable.from_images(images)      # images: list of ((boxes, scores
 table.save("data/matching_tables/my-pair.npz")
 ```
 
-Images, annotations, detections and weights are not included. They come from their owners: [DroneVehicle](https://github.com/VisDrone/DroneVehicle), [DOTA](https://captain-whu.github.io/DOTA/) 1.0, [RSAR](https://github.com/zhasion/RSAR), [CODrone](https://github.com/AHideoKuzeA/CODrone-A-Comprehensive-Oriented-Object-Detection-benchmark-for-UAV), [DIOR-R](https://gcheng-nwpu.github.io/), [HRSID](https://github.com/chaozhong2010/HRSID), [COCO](https://cocodataset.org) and [MOT17](https://motchallenge.net/data/MOT17/).
+Images, annotations, detections and weights are not included. They come from their owners: [DroneVehicle](https://github.com/VisDrone/DroneVehicle), [DOTA](https://captain-whu.github.io/DOTA/) 1.0, [RSAR](https://github.com/zhasion/RSAR), [CODrone](https://github.com/AHideoKuzeA/CODrone-A-Comprehensive-Oriented-Object-Detection-benchmark-for-UAV), [DIOR-R](https://gcheng-nwpu.github.io/), [HRSID](https://github.com/chaozhong2010/HRSID), [COCO](https://cocodataset.org), and [MOT17](https://motchallenge.net/data/MOT17/), MOT15 and MOT20.
 
 ## Requirements, licence, citation
 

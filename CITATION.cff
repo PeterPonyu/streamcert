@@ -6,14 +6,13 @@ authors:
   - family-names: Fu
     given-names: Zeyu
     orcid: "https://orcid.org/0009-0001-8329-0108"
-version: 1.0.0
+version: 1.1.0
 license: MIT
 repository-code: "https://github.com/PeterPonyu/streamcert"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25621802"
+    value: "10.5281/zenodo.25621801"
     description: Archived version of the code
-date-released: "2026-12-25"
 keywords:
   - object detection
   - conformal prediction

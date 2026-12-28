@@ -16,7 +16,6 @@ import argparse
 import csv
 import gzip
 import math
-import re
 import sys
 from pathlib import Path
 
@@ -50,8 +49,9 @@ def rows(columns):
 
 
 def source(data, item):
-    """The file of a figure or table by the name behind its number: "runs" is table_A5_runs.csv and not figure_3_random_runs.csv."""
-    return next(f for f in (data / "source_data").glob("*.csv") if re.fullmatch(rf"(figure|table)_[A-Z]?\d+_{item}\.csv", f.name))
+    """The file with this name; medians that no table prints are among the results."""
+    file = data / f"source_data/{item}.csv"
+    return file if file.exists() else data / f"results/{item}.csv"
 
 
 def grouped(columns, keys):
@@ -144,29 +144,18 @@ def versions(s):
         for name in (*study.ONE_RISK, "confidence_sequence"):
             v = {q: single[q, p, name] for q in s.streams}
             out[name, p] = over_pairs({q: x["labels"] for q, x in v.items()}, needs, s.live(p)) | dict(false_passes=sum(x["false_passes"] for x in v.values()))
-        for name in FOUR:
-            v = {q: s.passes[q, p, 0.05, name] for q in s.streams}
+        for name in (*FOUR, *study.OTHER_WEIGHTS):
+            v = {q: s.passes[q, p, 0.05, name] if name in FOUR else s.others[q, p, name] for q in s.streams}
             out[name, p] = over_pairs({q: x["labels"] for q, x in v.items()}, needs, s.live(p)) | dict(false_passes=sum(x["false"] for x in v.values()))
+            if name != "one_radius":                                                                    # it has no claim at another radius
+                out[name, p] |= dict(first_claim=np.median([v[q]["first"] / s.needs[q, 0.25, 0.05]["first_report"] for q in s.live(p)]),
+                                     final_radius=np.median([v[q]["radius"] / s.reference(q) for q in s.streams if v[q]["labels"] < math.inf]))
     return out
 
 
 def certificates(s):
     """Key: certificate, p."""
-    of_all_radii = weights(s)
-    return {key: v | {k: of_all_radii[key][k] for k in ("first_claim", "final_radius") if key in of_all_radii} for key, v in versions(s).items()}
-
-
-def weights(s):
-    """Key: certificate, p."""
-    out = {}
-    for p in (0.1, 0.5):
-        for name in ("centred", "union_bound", "learned", *study.OTHER_WEIGHTS):
-            v = {q: s.passes[q, p, 0.05, name] if name in FOUR else s.others[q, p, name] for q in s.streams}
-            has = [q for q in s.streams if v[q]["labels"] < math.inf]
-            out[name, p] = over_pairs({q: x["labels"] for q, x in v.items()}, {q: s.need(q) for q in s.streams}, s.live(p)) | dict(
-                first_claim=np.median([v[q]["first"] / s.needs[q, 0.25, 0.05]["first_report"] for q in s.live(p)]),
-                final_radius=np.median([v[q]["radius"] / s.reference(q) for q in has]), false_passes=sum(x["false"] for x in v.values()))
-    return out
+    return versions(s)
 
 
 def pairs(s):
@@ -298,7 +287,7 @@ def sensitivity(s):
 def tables(args):
     """Every value of source_data that follows from the recorded outcomes; the others come from the commands that repeat experiments."""
     s, worst = Study(args.data), 0.0
-    for function in (contiguous_stretches, random_runs, price, sensitivity, certificates, limits, stretch_checks, weights, versions, pairs, settings, limit_prices, prefix, risk_control):
+    for function in (contiguous_stretches, random_runs, price, sensitivity, certificates, limits, stretch_checks, versions, pairs, settings, limit_prices, prefix, risk_control):
         new = function(s)
         if not new:
             print(f"{function.__name__}: not recomputed, because it needs the matching tables")
