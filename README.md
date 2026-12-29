@@ -6,7 +6,7 @@ A coin decides for every scene whether it is labelled. A scene is an image, or a
 
 > Over all scenes since the tuning part, labelled or not, on average less than a quarter of the detections are false and less than a quarter of the objects are missed, if a detection may lie up to *r* away from its object.
 
-With probability at least 95% over the coins, no claim that is ever reported is false, whatever the stream does and whenever you stop. Labels from one contiguous stretch give no such guarantee.
+With probability at least 95% over the coins, no claim that is ever reported is false, whatever the stream does and whenever you stop. The coin is what carries this guarantee.
 
 ## Use
 
@@ -35,7 +35,7 @@ Boxes are rows of centre x, centre y, width, height and angle in radians. Distan
 
 ## Street video
 
-The label file `MOT17Labels.zip` of [MOT17](https://motchallenge.net/data/MOT17/) (10 MB) is enough to see the effect of contiguous labels:
+The label file `MOT17Labels.zip` of [MOT17](https://motchallenge.net/data/MOT17/) (10 MB) is enough to compare labels from one contiguous stretch with labels chosen by a coin:
 
 ```
 python scripts/mot17.py MOT17Labels.zip                 # calibration on one contiguous stretch, a few minutes
