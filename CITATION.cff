@@ -11,8 +11,9 @@ license: MIT
 repository-code: "https://github.com/PeterPonyu/streamcert"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25621801"
+    value: "10.5281/zenodo.25735551"
     description: Archived version of the code
+date-released: "2026-12-29"
 keywords:
   - object detection
   - conformal prediction
